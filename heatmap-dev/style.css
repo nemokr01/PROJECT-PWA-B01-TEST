@@ -589,3 +589,15 @@ html,body,.app{background:#FAF8F5!important;background-image:none!important}
 /* V1_R083: Galaxy home-screen back gesture exit hint */
 
 
+
+/* R001 theme classifier preview: explicit fail-closed status for mock-only PWA. */
+.theme-classification-overview{margin:6px 0 8px!important;padding:6px 8px;border-left:3px solid #73869a;background:#f3f6f9;border-radius:4px;color:#45586e;font-size:10px!important;line-height:1.35!important}
+.theme-classification-card{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:4px 6px;border:1px solid #cbd7e2;border-radius:7px;background:#f5f8fb}
+.theme-classification-header{display:flex;align-items:center;gap:5px;line-height:1}
+.theme-classification-header strong{font-size:9px;color:#3a4e64}
+.theme-classification-badge{padding:2px 5px;border-radius:8px;background:#e3e8ed;color:#384a5d;font-size:8px;font-weight:750}
+.theme-classification-copy{margin:0;color:#52647a;font-size:8px;line-height:1.25}
+.theme-classification-personal{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0}
+.theme-classification-personal span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#66788d;font-size:8px}
+.theme-classification-action{flex:none;border:1px solid #b9c8d6;border-radius:6px;background:#fff;color:#3e5974;padding:3px 6px;font-size:8px;line-height:1;cursor:pointer}
+.theme-classification-action:focus-visible{outline:2px solid #edb63d;outline-offset:1px}
