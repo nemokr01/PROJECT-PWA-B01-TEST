@@ -62,6 +62,8 @@ function updateIndexPagination(){
 }
 const SECTORS=[{name:'반도체',stocks:['삼성전자','SK하이닉스','한미반도체','DB하이텍']},{name:'자동차·배터리',stocks:['현대차','기아','현대모비스','LG에너지솔루션']},{name:'IT·바이오·기타',stocks:['NAVER','카카오','삼성바이오로직스','셀트리온','POSCO홀딩스','KB금융','신한지주','한국전력']}];
 const UNOWNED_EXAMPLES=['한전기술','두산에너빌리티'];
+// Theme auto-classification preview uses only mock inputs and stays fail-closed.
+const mockPersonalThemeChoices=Object.create(null);
 // V1_R039: no stock industry icons; names and percentage only.
 // V1_R040: preserve full stock names and wrap only at meaningful boundaries.
 const NAME_PARTS={
@@ -216,6 +218,32 @@ function renderMockDetailChart(stock,period){
  poly.setAttribute('stroke-linecap','round');poly.setAttribute('stroke-linejoin','round');
  svg.append(poly);wrap.append(svg);return wrap;
 }
+function buildMockClassificationCard(stock){
+ const classifier=globalThis.PwaThemeClassifier;
+ const result=classifier?.classifyMockEntry({security_id:stock.name,issuer_name:stock.name})||{
+  result_state:'UNCLASSIFIED',reason_codes:['HOLD_TAXONOMY_UNVERIFIED'],active_state:'INACTIVE',confirmed_sector_id:null
+ };
+ const card=el('section','theme-classification-card');
+ card.setAttribute('aria-label','공통 자동 테마 분류 상태');
+ const head=el('div','theme-classification-header');
+ head.append(el('strong','','공통 자동 분류'),el('span','theme-classification-badge','미분류'));
+ const copy=el('p','theme-classification-copy','승인·해시가 확인된 taxonomy가 없어 공통 섹터 ID를 부여하지 않습니다.');
+ const selected=mockPersonalThemeChoices[stock.name]==='USER_RETAIN_UNCLASSIFIED';
+ const personal=el('div','theme-classification-personal');
+ personal.append(el('span','',selected?'내 선택: 미분류 유지 (이 화면 세션)':'개인 선택은 공통 분류에 반영되지 않습니다.'));
+ const button=el('button','theme-classification-action',selected?'유지 취소':'미분류 유지');
+ button.type='button';button.setAttribute('aria-pressed',String(selected));
+ button.addEventListener('click',()=>{
+  if(mockPersonalThemeChoices[stock.name])delete mockPersonalThemeChoices[stock.name];
+  else mockPersonalThemeChoices[stock.name]='USER_RETAIN_UNCLASSIFIED';
+  showStockDetail(stock.name,true);
+ });
+ personal.append(button);
+ card.append(head,copy,personal);
+ card.dataset.resultState=result.result_state;
+ card.dataset.activeState=result.active_state;
+ return card;
+}
 function showStockDetail(name,fromHistory=false){
  const stock=heatmapStocks.find(s=>s.name===name),panel=document.getElementById('stock-detail'),summary=document.getElementById('briefing-default');
  if(!stock||!panel||!summary)return;
@@ -225,7 +253,6 @@ function showStockDetail(name,fromHistory=false){
  }
  selectedStockName=name;
  const rate=stock.invested?stock.profit/stock.invested*100:null;
- const theme=SECTORS.find(t=>t.stocks.includes(name))?.name||'기타';
  const daily=stock.change;
  const sign=stock.profit>0?'gain':stock.profit<0?'loss':'flat';
  const daySign=daily>0?'gain':daily<0?'loss':'flat';
@@ -235,7 +262,7 @@ function showStockDetail(name,fromHistory=false){
  const content=el('div','stock-detail-content');
  const head=el('div','stock-detail-head');
  const back=el('button','stock-detail-back','←');back.type='button';back.setAttribute('aria-label','시장 브리핑으로 돌아가기');back.addEventListener('click',()=>hideStockDetail());
- head.append(back,el('strong','stock-detail-name',stock.name),el('span','stock-detail-market',theme),el('span','stock-detail-mock','모의'));
+ head.append(back,el('strong','stock-detail-name',stock.name),el('span','stock-detail-market','화면 모의 그룹'),el('span','stock-detail-mock','모의'));
  const price=el('div','stock-detail-price');
  price.append(el('strong','',won(stock.price)),el('span','stock-detail-rate '+daySign,percent(daily)));
  const metrics=el('div','stock-detail-metrics');
@@ -249,7 +276,7 @@ function showStockDetail(name,fromHistory=false){
   btn.addEventListener('click',()=>{detailPeriod=key;showStockDetail(name,true);});
   periods.append(btn);
  }
- content.append(head,price,metrics,periods);
+ content.append(head,price,metrics,buildMockClassificationCard(stock),periods);
  panel.append(content,el('span','stock-detail-chart-label','모의 추이 · 실제 가격 이력 아님'));
  summary.hidden=true;panel.hidden=false;document.getElementById('briefing-panel')?.classList.add('show-stock-detail');
  document.querySelectorAll('#sector-grid .heat-tile').forEach(t=>t.classList.toggle('selected-stock',t.dataset.name===name));
