@@ -1,6 +1,6 @@
 /* PROJECT PWA DEV V1: offline shell, network-first updates; UI and mock data unchanged. */
-const DEV_CACHE='project-pwa-dev-offline-v1-r002';
-const SHELL=['./','./index.html','./style.css?v=87','./app.js?v=87','./icon.svg','./manifest.webmanifest?v=8'];
+const DEV_CACHE='project-pwa-dev-offline-v1-r003';
+const SHELL=['./','./index.html','./style.css?v=88','./theme-classification.js?v=1','./app.js?v=88','./icon.svg','./manifest.webmanifest?v=8'];
 const shellURL=new URL('./',self.registration.scope);
 const inScope=url=>url.origin===self.location.origin&&url.pathname.startsWith(shellURL.pathname);
 self.addEventListener('install',event=>{
